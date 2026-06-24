@@ -1,0 +1,34 @@
+# Root GitIgnore for Employee_Details project
+
+# System files
+.DS_Store
+Thumbs.db
+
+# VS Code / IDEs
+.vscode/
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Frontend (FE) ignores
+FE/dist/
+FE/tmp/
+FE/out-tsc
+FE/bazel-out
+FE/node_modules/
+FE/.angular/
+FE/npm-debug.log
+FE/yarn-error.log
+
+# Backend (BE) ignores
+BE/target/
+BE/.mvn/wrapper/maven-wrapper.jar
+BE/.apt_generated
+BE/.classpath
+BE/.factorypath
+BE/.project
+BE/.settings
+BE/.sts4-cache
+BE/build/
+BE/uploads/

@@ -1,0 +1,265 @@
+<div class="registration-container">
+  <!-- Header Bar -->
+  <header class="header">
+    <div class="logo-area">
+      <span class="logo-dot"></span>
+      <h2>EMS Portal</h2>
+    </div>
+    <a routerLink="/employee/list" class="back-link" id="btn-back-to-list">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+        class="icon-back">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+      </svg>
+      Back to Employee List
+    </a>
+  </header>
+
+  <!-- Main Content Card -->
+  <main class="card-wrapper">
+    <div class="form-card">
+      <div class="form-header">
+        <h1>Edit Employee Profile</h1>
+        <p class="subtitle">Modify the details of the employee profile below.</p>
+      </div>
+
+      <!-- Loading State -->
+      @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading employee data from server...</p>
+      </div>
+      } @else {
+
+      <!-- Messages Banners -->
+      @if (successMessage()) {
+      <div class="alert alert-success animate-fade-in" id="msg-success">
+        <svg class="alert-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div class="alert-text">{{ successMessage() }}</div>
+      </div>
+      }
+
+      @if (errorMessage()) {
+      <div class="alert alert-error animate-fade-in" id="msg-error">
+        <svg class="alert-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div class="alert-text">{{ errorMessage() }}</div>
+      </div>
+      }
+
+      <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()" class="registration-form" id="form-employee-edit">
+        <div class="form-grid">
+
+          <!-- Column 1: Core Details -->
+          <div class="grid-column">
+            <!-- Employee Code -->
+            <div class="form-group" [class.has-error]="isFieldInvalid('employeeCode')">
+              <label for="employeeCode">Employee Code <span class="required-indicator">*</span></label>
+              <div class="input-wrapper">
+                <input type="text" id="employeeCode" formControlName="employeeCode" placeholder="e.g. EMP101"
+                  autocomplete="off" />
+              </div>
+              @if (isFieldInvalid('employeeCode')) {
+              <div class="error-msg">
+                @if (employeeForm.get('employeeCode')?.hasError('required')) {
+                Employee Code is required.
+                }
+                @if (employeeForm.get('employeeCode')?.hasError('maxlength')) {
+                Cannot exceed 50 characters.
+                }
+              </div>
+              }
+            </div>
+
+            <!-- Employee Name English -->
+            <div class="form-group" [class.has-error]="isFieldInvalid('employeeNameEnglish')">
+              <label for="employeeNameEnglish">Employee Name (English) <span class="required-indicator">*</span></label>
+              <div class="input-wrapper">
+                <input type="text" id="employeeNameEnglish" formControlName="employeeNameEnglish"
+                  placeholder="e.g. John Doe" />
+              </div>
+              @if (isFieldInvalid('employeeNameEnglish')) {
+              <div class="error-msg">
+                @if (employeeForm.get('employeeNameEnglish')?.hasError('required')) {
+                Employee Name in English is required.
+                }
+                @if (employeeForm.get('employeeNameEnglish')?.hasError('maxlength')) {
+                Cannot exceed 255 characters.
+                }
+              </div>
+              }
+            </div>
+
+            <!-- Employee Name Tamil -->
+            <div class="form-group" [class.has-error]="isFieldInvalid('employeeNameTamil')">
+              <label for="employeeNameTamil">Employee Name (Tamil) <span class="required-indicator">*</span></label>
+              <div class="input-wrapper">
+                <input type="text" id="employeeNameTamil" formControlName="employeeNameTamil" placeholder="e.g. ஜான் டோ"
+                  (input)="onTamilInput($event)" />
+              </div>
+              @if (isFieldInvalid('employeeNameTamil')) {
+              <div class="error-msg">
+                @if (employeeForm.get('employeeNameTamil')?.hasError('required')) {
+                Employee Name in Tamil is required.
+                }
+                @if (employeeForm.get('employeeNameTamil')?.hasError('maxlength')) {
+                Cannot exceed 255 characters.
+                }
+              </div>
+              }
+            </div>
+
+            <!-- Designation -->
+            <div class="form-group" [class.has-error]="isFieldInvalid('designation')">
+              <label for="designation">Designation <span class="required-indicator">*</span></label>
+              <div class="input-wrapper select-wrapper">
+                <select id="designation" formControlName="designation">
+                  <option value="" disabled selected>Select Designation</option>
+                  @for (opt of designations; track opt) {
+                  <option [value]="opt">{{ opt }}</option>
+                  }
+                </select>
+              </div>
+              @if (isFieldInvalid('designation')) {
+              <div class="error-msg">
+                Designation is required.
+              </div>
+              }
+            </div>
+
+            <!-- Department -->
+            <div class="form-group" [class.has-error]="isFieldInvalid('department')">
+              <label for="department">Department <span class="required-indicator">*</span></label>
+              <div class="input-wrapper">
+                <input type="text" id="department" formControlName="department" placeholder="e.g. Engineering" />
+              </div>
+              @if (isFieldInvalid('department')) {
+              <div class="error-msg">
+                @if (employeeForm.get('department')?.hasError('required')) {
+                Department is required.
+                }
+                @if (employeeForm.get('department')?.hasError('maxlength')) {
+                Cannot exceed 100 characters.
+                }
+              </div>
+              }
+            </div>
+          </div>
+
+          <!-- Column 2: Additional details -->
+          <div class="grid-column">
+            <!-- Date of Joining -->
+            <div class="form-group" [class.has-error]="isFieldInvalid('dateOfJoining')">
+              <label for="dateOfJoining">Date of Joining <span class="required-indicator">*</span></label>
+              <div class="input-wrapper">
+                <input type="date" id="dateOfJoining" formControlName="dateOfJoining" />
+              </div>
+              @if (isFieldInvalid('dateOfJoining')) {
+              <div class="error-msg">
+                @if (employeeForm.get('dateOfJoining')?.hasError('required')) {
+                Date of Joining is required.
+                }
+                @if (employeeForm.get('dateOfJoining')?.hasError('futureDate')) {
+                Date of Joining must be in the past or present.
+                }
+              </div>
+              }
+            </div>
+
+            <!-- Mobile Number -->
+            <div class="form-group" [class.has-error]="isFieldInvalid('mobileNumber')">
+              <label for="mobileNumber">Mobile Number (10 Digits)</label>
+              <div class="input-wrapper">
+                <input type="tel" id="mobileNumber" formControlName="mobileNumber" placeholder="e.g. 9876543210" />
+              </div>
+              @if (isFieldInvalid('mobileNumber')) {
+              <div class="error-msg">
+                Mobile Number must be exactly 10 digits.
+              </div>
+              }
+            </div>
+
+            <!-- Email Address -->
+            <div class="form-group" [class.has-error]="isFieldInvalid('email')">
+              <label for="email">Email Address</label>
+              <div class="input-wrapper">
+                <input type="email" id="email" formControlName="email" placeholder="e.g. employee@company.com" />
+              </div>
+              @if (isFieldInvalid('email')) {
+              <div class="error-msg">
+                @if (employeeForm.get('email')?.hasError('email')) {
+                Invalid email address format.
+                }
+                @if (employeeForm.get('email')?.hasError('maxlength')) {
+                Cannot exceed 255 characters.
+                }
+              </div>
+              }
+            </div>
+
+            <!-- Appointment Order PDF Upload -->
+            <div class="form-group" [class.has-error]="!!fileError()">
+              <label>Appointment Order (PDF Only)</label>
+              <div class="file-upload-zone" [class.has-file]="!!fileName()">
+                <input type="file" id="file-upload-input" accept="application/pdf" (change)="onFileSelected($event)"
+                  class="file-input" />
+                <div class="upload-content">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" class="upload-icon">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+                  </svg>
+                  @if (fileName()) {
+                  <p class="file-name">{{ fileName() }}</p>
+                  <p class="file-hint">Click or drag to replace PDF file</p>
+                  } @else {
+                  <p class="file-hint">Drag & Drop your PDF here, or <span>browse</span></p>
+                  }
+                </div>
+              </div>
+              @if (fileError()) {
+              <div class="error-msg">{{ fileError() }}</div>
+              }
+            </div>
+
+            <!-- Remarks -->
+            <div class="form-group" [class.has-error]="isFieldInvalid('remarks')">
+              <label for="remarks">Remarks</label>
+              <div class="input-wrapper">
+                <textarea id="remarks" formControlName="remarks" rows="3"
+                  placeholder="Any additional remarks..."></textarea>
+              </div>
+              @if (isFieldInvalid('remarks')) {
+              <div class="error-msg">
+                Remarks cannot exceed 2000 characters.
+              </div>
+              }
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button type="button" routerLink="/employee/list" class="btn-cancel" [disabled]="isSubmitting()"
+            id="btn-cancel">
+            Cancel
+          </button>
+          <button type="submit" class="btn-submit" [disabled]="isSubmitting() || employeeForm.invalid" id="btn-submit">
+            @if (isSubmitting()) {
+            <span class="spinner"></span>
+            Saving...
+            } @else {
+            Save Changes
+            }
+          </button>
+        </div>
+      </form>
+      }
+    </div>
+  </main>
+</div>
